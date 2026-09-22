@@ -660,6 +660,7 @@ impl JavaClient {
         pumpkin_protocol::java::packet_encoder::write_packet(packet, &version, write)
     }
 
+    // TODO: translator active -> `CURRENT_MC_VERSION` (multiversion plugin parses 26.3).
     pub fn serialize_packet_for_version<P: ClientPacket>(
         packet: &P,
         version: JavaMinecraftVersion,
