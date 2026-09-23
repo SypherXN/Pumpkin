@@ -227,6 +227,7 @@ pub mod dialog;
 pub mod entity;
 pub mod entity_anchor;
 pub mod entity_selector;
+pub mod function;
 pub mod game_profile;
 pub mod gamemode;
 pub mod hex_color;
