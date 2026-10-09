@@ -68,6 +68,12 @@ pub struct PendingConnection {
     pub brand: Option<String>,
     pub packet_limiter: PacketRateLimiter,
     pub verify_token: Option<[u8; 4]>,
+    /// Whether a login was started. Used to reject a second `SLoginStart`, which
+    /// would otherwise replace an already authenticated profile.
+    pub login_started: bool,
+    /// Whether `CLoginSuccess` has been sent, mirroring vanilla's
+    /// `State::PROTOCOL_SWITCHING`. Login acknowledgement is only valid after it.
+    pub login_success_sent: bool,
 }
 
 impl PendingConnection {
@@ -92,6 +98,8 @@ impl PendingConnection {
             config: None,
             brand: None,
             packet_limiter,
+            login_started: false,
+            login_success_sent: false,
             verify_token: None,
         }
     }
