@@ -8,7 +8,13 @@ impl PendingConnection {
         plugin_response: SLoginPluginResponse,
     ) -> Option<PacketHandlerResult> {
         debug!("Handling plugin");
-        let velocity_config = &server.advanced_config.networking.proxy.velocity;
+        let proxy_config = &server.advanced_config.networking.proxy;
+        // The request side is gated on this too, so forwarding must not stay
+        // reachable through an unsolicited response while proxy mode is off.
+        if !proxy_config.enabled {
+            return None;
+        }
+        let velocity_config = &proxy_config.velocity;
         if velocity_config.enabled {
             match velocity::receive_velocity_plugin_response(
                 self.address.port(),
