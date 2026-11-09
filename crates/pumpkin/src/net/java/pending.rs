@@ -68,6 +68,7 @@ pub struct PendingConnection {
     pub brand: Option<String>,
     pub packet_limiter: PacketRateLimiter,
     pub verify_token: Option<[u8; 4]>,
+    pub velocity_message_id: Option<i32>,
     /// Whether a login was started. Used to reject a second `SLoginStart`, which
     /// would otherwise replace an already authenticated profile.
     pub login_started: bool,
@@ -101,6 +102,7 @@ impl PendingConnection {
             login_started: false,
             login_success_sent: false,
             verify_token: None,
+            velocity_message_id: None,
         }
     }
 

@@ -14,6 +14,7 @@ impl PendingConnection {
                 self.address.port(),
                 velocity_config,
                 plugin_response,
+                &mut self.velocity_message_id,
             ) {
                 Ok((profile, new_address)) => {
                     self.gameprofile = Some(profile.clone());
