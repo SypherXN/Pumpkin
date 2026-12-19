@@ -1183,7 +1183,7 @@ impl World {
 
     pub async fn shutdown(&self) -> Result<(), String> {
         let result = self.save_for_shutdown().await;
-        self.close_storage().await;
+        self.close_storage().await?;
         result
     }
 
@@ -1193,7 +1193,7 @@ impl World {
         self.write_dimension_data(true).await
     }
 
-    pub(crate) async fn close_storage(&self) {
+    pub(crate) async fn close_storage(&self) -> Result<(), String> {
         let chunks: Vec<Vector2<i32>> = self
             .block_entities
             .iter()
@@ -1213,7 +1213,10 @@ impl World {
             error!("Failed to save POI: {e}");
         }
 
-        self.level.shutdown().await;
+        self.level
+            .try_shutdown()
+            .await
+            .map_err(|err| err.to_string())
     }
 
     pub(crate) fn queue_portal_teleport(
