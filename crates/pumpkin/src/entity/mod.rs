@@ -1313,7 +1313,11 @@ impl Entity {
                 _ => {}
             }
         }
-        Self::type_dimensions(self.entity_type)
+        EntityDimensions {
+            width: self.entity_type.dimension[0],
+            height: self.entity_type.dimension[1],
+            eye_height: self.entity_type.eye_height,
+        }
     }
 
     pub fn get_eye_height(&self) -> f64 {
