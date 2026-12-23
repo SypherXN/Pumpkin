@@ -2134,7 +2134,7 @@ impl Player {
 
     #[must_use]
     pub fn is_sleeping(&self) -> bool {
-        self.sleeping_bed_pos.load().is_some()
+        self.sleeping_since.load().is_some()
     }
 
     #[must_use]
