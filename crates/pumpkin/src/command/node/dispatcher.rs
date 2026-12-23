@@ -1245,22 +1245,20 @@ mod test {
 
     #[test]
     fn alias_inherits_root_permission_without_root_executor() {
-        #[derive(Clone)]
-        struct PermissionSource(bool);
+        use std::sync::{
+            Arc,
+            atomic::{AtomicBool, Ordering},
+        };
 
-        impl CommandSource for PermissionSource {
-            fn send_message(&self, _message: TextComponent) {}
+        let allowed = Arc::new(AtomicBool::new(false));
+        let allowed_primary = Arc::clone(&allowed);
+        let allowed_slash = Arc::clone(&allowed);
 
-            fn has_permission(&self, permission: &str) -> bool {
-                permission == "test.command" && self.0
-            }
-        }
-
-        let mut dispatcher = CommandDispatcher::<PermissionSource>::new();
-        let executor: fn(&CommandContext<PermissionSource>) -> CommandExecutorResult = |_| Ok(1);
+        let mut dispatcher = CommandDispatcher::new();
+        let executor: fn(&CommandContext) -> CommandExecutorResult = |_| Ok(1);
         dispatcher.register_with_aliases(
             CommandArgumentBuilder::new("primary", "A restricted command")
-                .requires("test.command")
+                .requires(move |_: &CommandSource| allowed_primary.load(Ordering::Relaxed))
                 .then(
                     RequiredArgumentBuilder::new("value", IntegerArgumentType::any())
                         .executes(executor),
@@ -1269,15 +1267,18 @@ mod test {
         );
         dispatcher.register(
             CommandArgumentBuilder::new("//slash", "Another restricted command")
-                .requires("test.command")
+                .requires(move |_: &CommandSource| allowed_slash.load(Ordering::Relaxed))
                 .then(
                     RequiredArgumentBuilder::new("value", IntegerArgumentType::any())
                         .executes(executor),
                 ),
         );
 
-        let denied_commands = dispatcher.get_all_permitted_commands(&PermissionSource(false));
-        let allowed_commands = dispatcher.get_all_permitted_commands(&PermissionSource(true));
+        let source = CommandSource::dummy();
+        allowed.store(false, Ordering::Relaxed);
+        let denied_commands = dispatcher.get_all_permitted_commands(&source);
+        allowed.store(true, Ordering::Relaxed);
+        let allowed_commands = dispatcher.get_all_permitted_commands(&source);
         for (name, input) in [
             ("primary", "primary 1"),
             ("alias", "alias 1"),
@@ -1286,15 +1287,10 @@ mod test {
         ] {
             assert!(!denied_commands.contains_key(name));
             assert!(allowed_commands.contains_key(name));
-            assert!(
-                dispatcher
-                    .execute_input(input, &PermissionSource(false))
-                    .is_err()
-            );
-            assert_eq!(
-                dispatcher.execute_input(input, &PermissionSource(true)),
-                Ok(1)
-            );
+            allowed.store(false, Ordering::Relaxed);
+            assert!(dispatcher.execute_input(input, &source).is_err());
+            allowed.store(true, Ordering::Relaxed);
+            assert_eq!(dispatcher.execute_input(input, &source), Ok(1));
         }
     }
 
