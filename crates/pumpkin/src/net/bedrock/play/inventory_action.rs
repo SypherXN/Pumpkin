@@ -1,7 +1,6 @@
 #[allow(clippy::wildcard_imports)]
 use super::*;
 use crate::item::registry::should_try_block_placement;
-use pumpkin_protocol::bedrock::server::inventory_transaction::HandSlot;
 
 impl BedrockClient {
     fn correct_rejected_food_use(&self, player: &Player) {
@@ -308,10 +307,7 @@ impl BedrockClient {
                     // Click air / Use item
                     let client_stack = descriptor_to_stack(&data.item_in_hand);
 
-                    let hand = match data.hand {
-                        HandSlot::Mainhand => Hand::Right,
-                        HandSlot::Offhand => Hand::Left,
-                    };
+                    let hand = Hand::Right;
                     let mut held = player.inventory().get_stack_in_hand(hand);
                     if !client_stack.is_empty()
                         && (held.is_empty() || held.item.id != client_stack.item.id)

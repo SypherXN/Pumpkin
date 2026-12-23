@@ -244,12 +244,12 @@ mod test {
         data.define(PLAYER_MODE_CUSTOMISATION, 0u8);
         assert!(data.set(PLAYER_MODE_CUSTOMISATION, 0x7Fu8));
 
-        let current = data.get_non_default_values_for_version(&JavaMinecraftVersion::V_26_3);
+        let current = data.get_non_default_values_for_version(&JavaMinecraftVersion::V_26_2);
         let legacy = data.get_non_default_values_for_version(&JavaMinecraftVersion::V_1_20_5);
         assert!(current.is_some());
-        assert_eq!(current, legacy);
+        assert!(legacy.is_none());
         assert_eq!(
-            data.pack_dirty_for_version(&JavaMinecraftVersion::V_1_20_5),
+            data.pack_dirty_for_version(&JavaMinecraftVersion::V_26_2),
             current
         );
     }
@@ -261,7 +261,7 @@ mod test {
         data.define(PLAYER_MODE_CUSTOMISATION, 0u8);
 
         assert!(
-            data.get_non_default_values_for_version(&JavaMinecraftVersion::V_26_3)
+            data.get_non_default_values_for_version(&JavaMinecraftVersion::V_26_2)
                 .is_none()
         );
     }
