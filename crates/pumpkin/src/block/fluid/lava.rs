@@ -214,13 +214,13 @@ impl FluidBehaviour for FlowingLava {
                     return;
                 };
 
-                let (block, state) = BlockState::from_id_with_block(state_id);
+                let (_block, state) = BlockState::from_id_with_block(state_id);
                 if state.is_air() {
                     if Self::has_flammable_neighbours(world, &test_pos) {
                         Self::ignite_fire_if_possible(world, &test_pos, &test_pos);
                         return;
                     }
-                } else if block.has_tag(&tag::Block::MINECRAFT_BLOCKS_LAVA_FIRE_SPREAD) {
+                } else if state.is_solid() {
                     return;
                 }
             }

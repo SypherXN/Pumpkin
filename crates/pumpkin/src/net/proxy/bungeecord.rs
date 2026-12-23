@@ -4,8 +4,18 @@ use std::{net::IpAddr, net::SocketAddr};
 use thiserror::Error;
 use tracing::warn;
 
-use crate::net::{GameProfile, management::auth::is_valid_secret, offline_uuid};
+use crate::net::{GameProfile, offline_uuid};
 use pumpkin_protocol::Property;
+
+fn is_valid_secret(candidate: &str, expected: &str) -> bool {
+    let a = candidate.as_bytes();
+    let b = expected.as_bytes();
+    let mut diff = a.len() ^ b.len();
+    for (&x, &y) in a.iter().zip(b.iter()) {
+        diff |= usize::from(std::hint::black_box(x ^ y));
+    }
+    diff == 0
+}
 
 /// The property name the `BungeeGuard` plugin uses to forward its shared
 /// secret inside the profile properties.

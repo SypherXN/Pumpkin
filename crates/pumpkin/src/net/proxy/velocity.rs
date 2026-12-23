@@ -162,11 +162,11 @@ pub fn receive_velocity_plugin_response(
 
 #[cfg(test)]
 mod tests {
-    use std::{error::Error, sync::Weak, time::Duration};
+    use std::{error::Error, time::Duration};
 
     use pumpkin_data::packet::CURRENT_MC_VERSION;
     use pumpkin_protocol::{
-        ConnectionState, VarInt, java::packet_decoder::TCPNetworkDecoder,
+        ConnectionState, codec::var_int::VarInt, java::packet_decoder::TCPNetworkDecoder,
         packet::MultiVersionJavaPacket, ser::NetworkWriteExt,
     };
     use tokio::io::BufReader;
@@ -198,15 +198,17 @@ mod tests {
 
     #[tokio::test]
     async fn velocity_request_accepts_only_one_matching_response() -> Result<(), Box<dyn Error>> {
-        let (client, transport) = tokio::io::duplex(1024);
-        let (read, write) = tokio::io::split(transport);
-        let mut connection = PendingConnection::from_transport(
-            Box::new(read),
-            Box::new(write),
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await?;
+        let addr = listener.local_addr()?;
+        let (client, server_accept) = tokio::try_join!(
+            tokio::net::TcpStream::connect(addr),
+            listener.accept()
+        )?;
+        let mut connection = PendingConnection::new(
+            server_accept.0,
             "127.0.0.1:25565".parse()?,
             0,
             PacketRateLimiter::new(false, 0.0, 0.0),
-            Weak::new(),
         );
         connection.connection_state.store(ConnectionState::Login);
         velocity_login(&mut connection).await;
